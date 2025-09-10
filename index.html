@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Flucht aus der Stadt — Mini-Adventure</title>
+  <style>
+    body{margin:0;font-family:sans-serif;background:#111;color:#eee;display:flex;justify-content:center;align-items:center;height:100vh}
+    #game{max-width:700px;padding:20px;border-radius:12px;background:#1a1a1a;box-shadow:0 0 20px rgba(0,0,0,0.6)}
+    .scene{margin-bottom:20px;font-size:18px;line-height:1.5}
+    .choices{display:flex;flex-direction:column;gap:10px}
+    button{padding:10px;border:none;border-radius:6px;background:#333;color:#eee;cursor:pointer}
+    button:hover{background:#444}
+    .stats{margin-top:15px;display:flex;gap:15px;font-size:14px;color:#bbb}
+  </style>
+</head>
+<body>
+  <div id="game">
+    <div id="scene" class="scene"></div>
+    <div id="choices" class="choices"></div>
+    <div class="stats">
+      <div>Mut: <span id="courage">50</span></div>
+      <div>Verstand: <span id="mind">50</span></div>
+      <div>Kraft: <span id="power">50</span></div>
+    </div>
+  </div>
+
+  <script>
+    let state = {courage:50,mind:50,power:50,step:0}
+
+    const scenes = [
+      {t:"Es ist Nacht in der verlassenen Stadt. Du hörst Schritte hinter dir.",
+       c:[{txt:"Renne in eine dunkle Gasse",d:{courage:-5,power:+10}},
+          {txt:"Verstecke dich hinter einem Auto",d:{mind:+10,courage:-5}}]},
+      {t:"Eine Tür knarrt auf. Drinnen könnte Schutz sein.",
+       c:[{txt:"Geh hinein",d:{courage:+5,power:-5}},
+          {txt:"Laufe weiter die Straße entlang",d:{mind:+5}}]},
+      {t:"Ein Fremder tritt hervor und bietet Hilfe an.",
+       c:[{txt:"Vertraue ihm",d:{courage:+5,mind:-5}},
+          {txt:"Lehne ab und bleib wachsam",d:{mind:+8}}]},
+      {t:"Am Stadtrand siehst du ein altes Motorrad.",
+       c:[{txt:"Starte es und flieh",d:{power:+10,courage:+5}},
+          {txt:"Ignoriere es, vielleicht ist es eine Falle",d:{mind:+10}}]}
+    ]
+
+    function updateStats(){
+      document.getElementById('courage').textContent = state.courage
+      document.getElementById('mind').textContent = state.mind
+      document.getElementById('power').textContent = state.power
+    }
+
+    function render(){
+      if(state.step >= scenes.length){ ending(); return }
+      const s = scenes[state.step]
+      document.getElementById('scene').textContent = s.t
+      const ch = document.getElementById('choices')
+      ch.innerHTML = ''
+      s.c.forEach(opt=>{
+        const b = document.createElement('button')
+        b.textContent = opt.txt
+        b.onclick = ()=>choose(opt)
+        ch.appendChild(b)
+      })
+      updateStats()
+    }
+
+    function choose(opt){
+      if(opt.d.courage) state.courage += opt.d.courage
+      if(opt.d.mind) state.mind += opt.d.mind
+      if(opt.d.power) state.power += opt.d.power
+      state.step++
+      render()
+    }
+
+    function ending(){
+      let result="Du entkommst der Stadt, aber wie?";
+      if(state.courage>60) result="Dein Mut hat dich gerettet. Du hast die Dunkelheit überwunden.";
+      else if(state.mind>60) result="Dein Verstand führte dich hinaus. Du erkennst Gefahren, bevor sie dich erreichen.";
+      else if(state.power>60) result="Deine Kraft öffnete dir den Weg. Hindernisse hielten dich nicht auf.";
+      else result="Du hast die Stadt verlassen, gezeichnet, aber lebendig.";
+      document.getElementById('scene').textContent = result
+      document.getElementById('choices').innerHTML = '<button onclick="restart()">Nochmal spielen</button>'
+    }
+
+    function restart(){ state={courage:50,mind:50,power:50,step:0}; render() }
+
+    render()
+  </script>
+</body>
+</html>
